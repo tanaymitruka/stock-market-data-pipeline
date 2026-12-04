@@ -51,10 +51,10 @@ class MarketDataFetcher:
         for ticker, price in self.price_tracks.items():
             self.validator.last_prices[ticker] = price
 
-    def historical_data(self, ticker_symbol: str):
+    def historical_data(self, ticker_symbol: str, period: str = "30d"):
         try:
             ticker = yf.Ticker(ticker_symbol)
-            df = ticker.history(period="30d")
+            df = ticker.history(period=period)
             return df
         except Exception as e:
             logger.error(f"Failed to fetch historical data for {ticker_symbol}: {e}")
@@ -94,7 +94,31 @@ class MarketDataFetcher:
     # Backward compatibility alias
     generate_stimulated_tick = generate_simulated_tick
 
-    def run_live_feed(self):
+    def fetch_real_market_tick(self, ticker: str = None) -> dict:
+        target_ticker = ticker or random.choice(self.tickers)
+        try:
+            t = yf.Ticker(target_ticker)
+            fast = t.fast_info
+            
+            price = fast.get("last_price") or fast.get("regular_market_price") or fast.get("previous_close")
+            volume = fast.get("last_volume") or fast.get("regular_market_volume") or random.randint(1000, 50000)
+
+            if price is not None and float(price) > 0:
+                price_val = round(float(price), 2)
+                self.price_tracks[target_ticker] = price_val
+                return {
+                    "ticker": target_ticker,
+                    "price": price_val,
+                    "volume": int(volume),
+                }
+        except Exception as e:
+            logger.debug(f"Could not fetch live quote for {target_ticker}: {e}")
+
+        # Fallback to simulated tick if offline
+        return self.generate_simulated_tick()
+
+    def run_live_feed(self, use_real_data = True):
+        mode_str = "Real Exchange Quotes" if use_real_data else "Simulated Feed"
         logging.info(f"Starting live market feed simulation (Interval: {self.interval}s)")
 
         running = True
@@ -110,7 +134,7 @@ class MarketDataFetcher:
         try:
             while running:
                 # 1. Fetch/Generate the tick data
-                tick_data = self.generate_simulated_tick()
+                tick_data = self.fetch_real_market_tick() if use_real_data else self.generate_simulated_tick()
                 logging.debug(f"New Market Data: {tick_data}")
 
                 # 2. Algorithmic Data Firewall / Validation

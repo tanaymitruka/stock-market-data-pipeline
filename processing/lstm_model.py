@@ -123,6 +123,20 @@ def predict_next_price(model, recent_data: np.ndarray, close_min, close_max):
         scaled_prediction = model(input_tensor).item()
 
     # Un-scale back to real price:
-    # Dollar Price = Scaled * (Max - Min) + Min
+    # Price = Scaled * (Max - Min) + Min
     real_price = scaled_prediction * (close_max - close_min) + close_min
     return round(real_price, 2)
+
+
+def evaluate_model(model, X_test, y_test, close_min, close_max):
+    # Run the trained model on the test set and un-scale prices for charting
+    model.eval()
+    with torch.no_grad():
+        scaled_preds = model(X_test).squeeze(1).numpy()
+
+    scaled_actual = y_test.squeeze(1).numpy()
+
+    # Convert both lists back to real prices
+    actual_prices = scaled_actual * (close_max - close_min) + close_min
+    predicted_prices = scaled_preds * (close_max - close_min) + close_min
+    return actual_prices, predicted_prices
