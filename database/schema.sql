@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS historical_market_data CASCADE;
 -- Define market_ticks (High-frequency data keeps full timestamps)
 CREATE TABLE market_ticks (
     id SERIAL PRIMARY KEY,
-    ticker VARCHAR(10) NOT NULL,
+    ticker VARCHAR(20) NOT NULL,
     price NUMERIC(10, 2) NOT NULL,
     volume BIGINT NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -15,7 +15,7 @@ CREATE TABLE market_ticks (
 -- Define calculated_metrics
 CREATE TABLE calculated_metrics (
     id SERIAL PRIMARY KEY,
-    ticker VARCHAR(10) NOT NULL,
+    ticker VARCHAR(20) NOT NULL,
     vwap FLOAT,
     sma NUMERIC(10, 2),
     upper_band NUMERIC(10, 2),
@@ -28,7 +28,7 @@ CREATE TABLE calculated_metrics (
 -- Define historical_market_data (EOD Rollups use DATE)
 CREATE TABLE historical_market_data (
     id SERIAL PRIMARY KEY,
-    ticker VARCHAR(10) NOT NULL,
+    ticker VARCHAR(20) NOT NULL,
     open_price NUMERIC(10, 2) NOT NULL,
     high_price NUMERIC(10, 2) NOT NULL,
     low_price NUMERIC(10, 2) NOT NULL,

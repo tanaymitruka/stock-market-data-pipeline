@@ -41,10 +41,13 @@ def plot_simulation_dashboard(
             body_bottom = min(open_p, close_p)
             ax1.bar(i, body_height, bottom=body_bottom, color=color, width=0.6)
 
-        # Overlay VWAP line if available
-        if "VWAP" in df.columns:
-            ax1.plot(range(len(df)), df["VWAP"].values, color="blue", linewidth=1.5, label="VWAP")
-            ax1.legend(loc="upper left")
+        # Approximate VWAP if not already in the DataFrame
+        if "VWAP" not in df.columns:
+            df["VWAP"] = (df["High"] + df["Low"] + df["Close"]) / 3.0
+
+        # Overlay VWAP line
+        ax1.plot(range(len(df)), df["VWAP"].values, color="blue", linewidth=1.5, label="VWAP")
+        ax1.legend(loc="upper left")
 
         ax1.set_title(f"{ticker} - Candlesticks (Last 30 Days)")
         ax1.set_xlabel("Days")

@@ -34,15 +34,16 @@ python main.py
 ```
 
 ## Output
-- Charts: `output/simulation_chart.png`
+- Charts: `output/<TICKER>_dashboard.png` (e.g. `output/RELIANCE.NS_dashboard.png`)
 - Database: Managed transactional rows inside PostgreSQL server
-- Metrics: `output/metrics_report.txt` and terminal output
+- Metrics: Terminal forecast summary output
 
 ## Project Structure
 ```plaintext
 stock_pipeline/
 ├── CMakeLists.txt
 ├── requirements.txt
+├── .env.example
 ├── main.py
 ├── archive.py
 ├── config/
@@ -56,7 +57,8 @@ stock_pipeline/
 │   └── validator.py
 ├── processing/
 │   ├── indicators.py
-│   └── lstm_model.py
+│   ├── lstm_model.py
+│   └── visualizer.py
 ├── simulation/
 │   ├── include/
 │   │   └── monte_carlo.hpp

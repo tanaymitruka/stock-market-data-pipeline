@@ -3,16 +3,16 @@
 # Target assets to track in the pipeline
 market_data:
   tickers:
-    - "AAPL"
-    - "MSFT"
-    - "TSLA"
-    - "NVDA"
-    - "SPY"
-    - "GOOGL"
-    - "AMZN"
-    - "NFLX"
-    - "AMD"
-  update_interval_seconds: 1  # Simulated high-frequency tick rate
+    - "RELIANCE.NS"
+    - "TCS.NS"
+    - "HDFCBANK.NS"
+    - "INFY.NS"
+    - "ICICIBANK.NS"
+    - "SBIN.NS"
+    - "BHARTIARTL.NS"
+    - "ITC.NS"
+    - "LT.NS"
+  update_interval_seconds: 5  # Live market polling interval in seconds
 
 # Algorithmic Data Validation Layer
 validation:

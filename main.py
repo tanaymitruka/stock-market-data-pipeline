@@ -35,19 +35,35 @@ def main():
     ticker = fetcher.tickers[0]
     df = fetcher.historical_data(ticker, period="1y")
 
+    if df.empty:
+        logging.error(f"No historical data returned for {ticker}. Stopping pipeline.")
+        return
+
     X_train, y_train, X_test, y_test, (c_min, c_max) = prep_stock_data(df)
     model = StockLSTM()
     model = train_model(model, X_train, y_train, X_test, y_test, epochs=20)
     lstm_price = predict_next_price(model, X_test[-1].numpy(), c_min, c_max)
     actual_prices, predicted_prices = evaluate_model(model, X_test, y_test, c_min, c_max)
 
-    # 3. Run C++ Monte Carlo simulation (100,000 paths)
+    # 3. Calculate real drift & volatility, then run C++ Monte Carlo simulation
+    daily_returns = df["Close"].pct_change().dropna()
+    annual_drift = float(daily_returns.mean() * 252) if len(daily_returns) > 1 else 0.08
+    annual_vol = float(daily_returns.std() * (252 ** 0.5)) if len(daily_returns) > 1 else 0.20
+
+    sim_settings = fetcher.config.get("simulation", {})
     current_price = float(df["Close"].iloc[-1])
-    sim_config = se.SimulationConfig(initial_price=current_price)
+    sim_config = se.SimulationConfig(
+        initial_price=current_price,
+        drift=annual_drift,
+        volatility=annual_vol,
+        time_steps=sim_settings.get("time_steps", 252),
+        num_paths=sim_settings.get("num_paths", 100000),
+    )
     sim = se.MonteCarloSimulator(sim_config)
     sim_result = sim.run()
 
     # 4. Generate the 4-panel visual dashboard in output/
+    currency = "₹" if ticker.endswith((".NS", ".BO")) else "$"
     plot_simulation_dashboard(
         ticker,
         sim_result,
@@ -55,6 +71,7 @@ def main():
         hist_df=df,
         actual_prices=actual_prices,
         predicted_prices=predicted_prices,
+        currency=currency,
     )
 
     # 5. Start the live market feed
